@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────
+# 팀 저장소 루트 .gitignore  (frontend + backend 공통)
+# ─────────────────────────────────────────────
+
+# 🔐 비밀 정보 — 절대 커밋 금지
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 📦 Node (frontend)
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+
+# 🐍 Python (backend)
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 🖥️ OS / 에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+
+# 📝 로그
+logs/
+*.log

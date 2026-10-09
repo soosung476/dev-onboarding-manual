@@ -1,0 +1,41 @@
+# CLAUDE.md — 이 저장소에서 Claude가 지켜야 할 규칙
+
+> 이 파일은 저장소 루트에 `CLAUDE.md` 로 둡니다. Claude Code가 작업을 시작할 때 자동으로 읽습니다.
+> 팀 규칙이 바뀌면 이 파일도 PR로 함께 고칩니다.
+
+## 프로젝트 개요
+- 모노레포: `frontend/` (React 19 + Vite, JavaScript), `backend/` (Python 3.13 + FastAPI)
+- DB: Oracle (팀원마다 21c XE 또는 26ai Free). 접속 정보는 `backend/.env`
+- 팀 온보딩 매뉴얼: (매뉴얼 저장소 URL)
+
+## 기술 스택 — 이 외의 라이브러리는 추가하기 전에 반드시 사용자에게 물어볼 것
+- frontend: react-router-dom v7 (createBrowserRouter), axios (`src/api/client.js` 의 client만 사용),
+  Redux Toolkit (전역 상태만), Tailwind CSS v4 (`tailwind.config.js` 없음, `@import 'tailwindcss'`)
+- backend: FastAPI, SQLAlchemy 2.x (Mapped/mapped_column 스타일), Alembic, python-oracledb(Thin),
+  pwdlib[argon2] (비밀번호 해시), PyJWT, pydantic-settings
+- 패키지 관리: frontend는 npm, backend는 uv (`pip install` 금지, `uv add` 사용)
+
+## 실행 명령
+- frontend: `cd frontend && npm run dev` / 검사: `npm run build && npm run lint`
+- backend: `cd backend && uv run fastapi dev app/main.py` / 검사: `uv run ruff check . && uv run ruff format --check .`
+- DB 변경: `cd backend && uv run alembic revision --autogenerate -m "설명"` → 파일 확인 → `uv run alembic upgrade head`
+
+## 반드시 지킬 것
+- `.env` 파일을 읽어서 내용을 출력하거나, 커밋하거나, 다른 곳에 복사하지 않는다.
+- 비밀번호는 `app/core/security.py` 의 `hash_password` / `verify_password` 만 사용한다.
+- DB 테이블 변경은 SQLAlchemy 모델 + Alembic 마이그레이션으로만 한다. 직접 DDL을 실행하지 않는다.
+- 새 모델은 `app/models/__init__.py` 에 import 를 추가한다.
+- Oracle 21c XE에서도 동작해야 한다: BOOLEAN 타입, `IF [NOT] EXISTS`, FROM 없는 SELECT, VECTOR 등 23ai/26ai 전용 문법 금지.
+  문자열 컬럼은 항상 길이를 지정한다 (`String(255)`).
+- 이미 develop에 머지된 `alembic/versions/` 파일은 수정하지 않는다.
+- 컴포넌트에서 axios를 직접 import 하지 않고 `src/api/client.js` 를 쓴다. 페이지 이동은 `<Link>` / `useNavigate()`.
+- `git push --force`, `git reset --hard`, `git clean`, 브랜치 삭제 등 되돌리기 어려운 명령은 실행하지 않는다.
+- `main`, `develop` 브랜치에 직접 커밋하지 않는다.
+
+## 커밋 규칙
+- 형식: `타입: 한국어 요약 (DEV-번호)` — 타입: feat, fix, refactor, style, docs, test, chore, db
+- 커밋 하나에 한 가지 일. 커밋 전 사용자에게 변경 요약을 보여 주고 확인받는다.
+
+## 설명 방식
+- 사용자 중에는 개발 입문자가 있다. 코드를 바꾼 뒤에는 **무엇을, 왜 바꿨는지 쉬운 한국어로** 설명한다.
+- 오류를 고칠 때는 원인을 먼저 설명하고, 추측이면 추측이라고 말한다.

@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────────────────────
+# 팀 개발용 Oracle DB (Docker)
+#  - Oracle AI Database 26ai Free (예전 이름 23ai Free)
+#  - Mac(Apple Silicon/Intel), Windows(Docker Desktop) 모두 이 파일 그대로 사용
+#  - 이 파일 이름을 docker-compose.yml 로 바꿔서 ~/workspace/team-oracle/ 에 둡니다
+#
+#  접속 정보
+#    Host: localhost   Port: 1521   Service Name: FREEPDB1
+#    관리자 계정:  system  / oracle
+#    팀 개발 계정: appuser / appuser1234   (처음 실행할 때 자동으로 만들어짐)
+# ─────────────────────────────────────────────────────────────
+name: team-oracle
+
+services:
+  oracle:
+    # gvenzl/oracle-free: Oracle 제품 매니저가 관리하는 경량 이미지 (Apple Silicon 지원)
+    # "23" 태그는 23ai/26ai Free(23.x) 최신판을 가리킵니다.
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: team-oracle
+    restart: unless-stopped
+    ports:
+      - "1521:1521"
+    environment:
+      # system 계정 비밀번호
+      ORACLE_PASSWORD: oracle
+      # 처음 실행할 때 FREEPDB1 안에 팀 개발용 계정을 자동으로 만듭니다
+      APP_USER: appuser
+      APP_USER_PASSWORD: appuser1234
+    volumes:
+      # DB 데이터 보관 장소 (컨테이너를 지워도 데이터는 남습니다)
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  oracle-data:

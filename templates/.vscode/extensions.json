@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "MS-CEINTL.vscode-language-pack-ko",
+    "ms-python.python",
+    "charliermarsh.ruff",
+    "esbenp.prettier-vscode",
+    "bradlc.vscode-tailwindcss",
+    "oxc.oxc-vscode",
+    "EditorConfig.EditorConfig",
+    "eamodio.gitlens",
+    "anthropic.claude-code"
+  ]
+}
