@@ -127,7 +127,7 @@
 | 라우팅 | react-router-dom | 7.x |
 | HTTP 통신 | axios | 1.x |
 | 상태 관리 | Redux Toolkit + react-redux | 2.x / 9.x |
-| 백엔드 | Python + FastAPI | Python 3.13 / FastAPI 0.14x |
+| 백엔드 | Python + FastAPI | Python 3.14 / FastAPI 0.14x |
 | ORM | SQLAlchemy | 2.1.x |
 | DB 마이그레이션 | Alembic | 1.x |
 | 비밀번호 해시 | pwdlib[argon2] | 0.3.x |

@@ -4,7 +4,7 @@
 |---|---|---|
 | 전원 (1~3장) / 시니어·학습용 (4장 처음부터 만들기) | 1시간 30분 | 백엔드 구조를 이해하고, 실행하고, 새 API를 추가할 수 있다 |
 
-> 📌 **이 문서의 코드는 실제 Oracle(26ai Free)에 연결해서 회원가입·로그인·토큰 확인까지 검증한 코드입니다.** (2026-10 기준: Python 3.13, FastAPI 0.143, SQLAlchemy 2.1, Alembic 1.20, python-oracledb 26, PyJWT 2.15, pwdlib 0.3)
+> 📌 **이 문서의 코드는 실제 Oracle(26ai Free)에 연결해서 회원가입·로그인·토큰 확인까지 검증한 코드입니다.** (2026-10 기준: Python 3.14, FastAPI 0.143, SQLAlchemy 2.1, Alembic 1.20, python-oracledb 26, PyJWT 2.15, pwdlib 0.3)
 >
 > 📖 먼저: [Oracle 설치 + appuser 계정](../02-database/01-먼저-읽기-구조와-규칙.md), [uv 설치](01-공통-도구-설치.md#3-uv-python-관리-도구)
 
@@ -34,7 +34,7 @@
 backend/
 ├── pyproject.toml          ← 프로젝트 정보 + 설치된 라이브러리 목록 (uv가 관리)
 ├── uv.lock                 ← 정확한 버전 기록 (직접 수정 ❌, 커밋 ✅)
-├── .python-version         ← 이 프로젝트의 Python 버전 (3.13)
+├── .python-version         ← 이 프로젝트의 Python 버전 (3.14)
 ├── .env.example            ← 환경 변수 양식 (커밋 ✅)
 ├── .env                    ← 내 DB 비밀번호 등 (커밋 ❌❌❌)
 ├── alembic.ini             ← Alembic 설정
@@ -95,7 +95,7 @@ cd ~/workspace/저장소이름/backend
 ```bash
 uv sync
 ```
-→ `.venv` 폴더(가상환경)를 만들고 `uv.lock` 에 적힌 버전 그대로 설치합니다. Python 3.13이 없으면 자동으로 받습니다.
+→ `.venv` 폴더(가상환경)를 만들고 `uv.lock` 에 적힌 버전 그대로 설치합니다. Python 3.14가 없으면 자동으로 받습니다.
 
 **② `.env` 만들기**
 🍎 Mac
@@ -182,7 +182,7 @@ INFO:     Application startup complete.
 
 ### 4-1. 프로젝트 생성 + 라이브러리 설치
 ```bash
-uv init backend --app --no-package --vcs none --python 3.13
+uv init backend --app --no-package --vcs none --python 3.14
 ```
 ```bash
 cd backend

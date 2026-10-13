@@ -4,7 +4,7 @@
 > 팀 규칙이 바뀌면 이 파일도 PR로 함께 고칩니다.
 
 ## 프로젝트 개요
-- 모노레포: `frontend/` (React 19 + Vite, JavaScript), `backend/` (Python 3.13 + FastAPI)
+- 모노레포: `frontend/` (React 19 + Vite, JavaScript), `backend/` (Python 3.14 + FastAPI)
 - DB: Oracle (팀원마다 21c XE 또는 26ai Free). 접속 정보는 `backend/.env`
 - 팀 온보딩 매뉴얼: (매뉴얼 저장소 URL)
 
