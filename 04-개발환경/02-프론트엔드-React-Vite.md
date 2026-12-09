@@ -31,7 +31,7 @@
 
 > ⚠️ **라이브러리는 마음대로 추가하지 마세요.** 비슷한 일을 하는 라이브러리가 여러 개 들어오면 프로젝트가 복잡해집니다. 필요하면 PR 본문에 "왜 필요한지"를 적고 시니어 승인을 받습니다.
 
-> 💡 `react-router-dom` 에 대해: 2026년에 `react-router` v8이 나왔지만, 회사 요청에 따라 **`react-router-dom` v7** 을 씁니다. v7은 지금도 정식 지원(latest) 버전입니다. 인터넷 예제를 볼 때는 **v7 기준**인지 확인하세요. (공식 문서 https://reactrouter.com 에서 버전 선택 가능, 우리는 `createBrowserRouter` 를 쓰는 **Data 모드**)
+> 💡 `react-router-dom` 에 대해: 2026년에 `react-router` v8이 나왔지만, 우리 팀은 **`react-router-dom` v7** 을 씁니다. v7은 지금도 정식 지원(latest) 버전입니다. 인터넷 예제를 볼 때는 **v7 기준**인지 확인하세요. (공식 문서 https://reactrouter.com 에서 버전 선택 가능, 우리는 `createBrowserRouter` 를 쓰는 **Data 모드**)
 
 ---
 
@@ -125,7 +125,7 @@ npm run dev
 | `npx prettier --write src` | 코드 모양 일괄 정리 | 저장 시 자동 정리가 안 될 때 |
 | `npm install 패키지이름` | 라이브러리 추가 | 시니어 승인 후 |
 
-> ⚠️ `npm install` 중 `npm warn allow-scripts ... fsevents` 같은 **경고(warn)** 는 무시해도 됩니다. **`npm error` / `ERR!`** 만 문제입니다.
+> ⚠️ `npm install` 중 `npm warn allow-scripts ... fsevents` 같은 **경고(warn)** 와 `npm notice New major version of npm available` 같은 **알림(notice)** 은 무시해도 됩니다. **npm을 마음대로 업그레이드하지 마세요.** **`npm error` / `ERR!`** 만 문제입니다.
 
 ---
 
@@ -166,6 +166,8 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
+    // 5173이 사용 중이면 5174로 몰래 바꾸지 말고 오류를 낸다 (백엔드 CORS 설정이 5173 기준)
+    strictPort: true,
   },
 })
 ```
@@ -192,6 +194,15 @@ export default defineConfig({
 ```env
 # 백엔드 API 주소
 VITE_API_URL=http://localhost:8000
+```
+그리고 내 PC용 `.env` 로 복사합니다 (`.env` 는 커밋하지 않음). **이걸 빼먹으면 API 주소가 비어서 로그인이 계속 실패합니다.**
+🍎 Mac
+```bash
+cp .env.example .env
+```
+🪟 Windows
+```powershell
+Copy-Item .env.example .env
 ```
 
 ### 4-5. axios 클라이언트 — `src/api/client.js`
@@ -367,8 +378,21 @@ export default function HomePage() {
   useEffect(() => {
     client
       .get('/health')
-      .then((res) => setStatus(`백엔드 연결 성공 ✅ (DB: ${res.data.db})`))
-      .catch(() => setStatus('백엔드 연결 실패 ❌ — 백엔드 서버가 켜져 있나요?'))
+      .then((res) =>
+        // db 값까지 확인: .env 가 없으면 Vite가 HTML을 200으로 돌려줘서 "가짜 성공"이 될 수 있음
+        setStatus(
+          res.data?.db === 'connected'
+            ? '백엔드 연결 성공 ✅ (DB: connected)'
+            : '백엔드 연결 실패 ❌ — frontend/.env 의 VITE_API_URL 을 확인하세요',
+        ),
+      )
+      .catch((err) =>
+        setStatus(
+          err.response?.data?.db === 'disconnected'
+            ? '백엔드는 켜졌지만 DB 연결 실패 ❌ — Oracle이 켜져 있나요?'
+            : '백엔드 연결 실패 ❌ — 백엔드 서버가 켜져 있나요?',
+        ),
+      )
   }, [])
 
   return (
@@ -453,10 +477,14 @@ npm run lint
 예: "게시글 목록 페이지 `/posts`" 를 만든다면
 
 1. **페이지 파일 생성**: `src/pages/PostListPage.jsx`
-2. **라우터에 등록**: `src/router.jsx` 의 `children` 에 추가
+2. **라우터에 등록**: `src/router.jsx` 맨 위에 import 를 추가하고, `children` 에 추가
+   ```jsx
+   import PostListPage from './pages/PostListPage'
+   ```
    ```jsx
    { path: 'posts', element: <PostListPage /> },
    ```
+   > ⚠️ import 를 빼먹어도 `npm run build` 는 통과하지만, 그 화면에 들어가면 **흰 화면**(`ReferenceError`)이 됩니다.
 3. **API 호출**: 컴포넌트 안에서 `client.get('/posts')` (백엔드 담당자와 API 모양을 먼저 맞추기 — 노션 API 명세 참고)
 4. **링크 추가**: 헤더 등에 `<Link to="/posts">게시글</Link>`
    > ⚠️ 페이지 이동에 `<a href>` 를 쓰면 화면 전체가 새로고침되어 Redux 상태가 날아갑니다. **항상 `<Link>` 또는 `useNavigate()`** 를 쓰세요.
@@ -506,7 +534,8 @@ export default function PostDetailPage() {
 | 화면에 "백엔드 연결 실패" | 백엔드 서버가 꺼져 있음 / `.env` 의 `VITE_API_URL` 확인 / `.env` 수정 후 `npm run dev` **재시작** 필요 |
 | 브라우저 콘솔(F12)에 `CORS policy` 오류 | 백엔드 `.env` 의 `FRONTEND_ORIGIN` 이 `http://localhost:5173` 인지 확인 |
 | Tailwind 클래스가 적용 안 됨 | `index.css` 에 `@import 'tailwindcss';` 가 있는지, `vite.config.js` 에 `tailwindcss()` 가 있는지 |
-| `Port 5173 is in use` | 이미 켜 둔 개발 서버가 있음. 다른 터미널 탭 확인 후 `Ctrl + C` |
+| `Port 5173 is in use` / `Found another Vite dev process` | 이미 켜 둔 개발 서버가 있음. 다른 터미널 탭 확인 후 `Ctrl + C` |
+| 브라우저 콘솔에 CORS 오류 + 백엔드 터미널에 빨간 `Traceback` | CORS 문제가 아니라 **백엔드 500 오류**입니다 (오류 응답에는 CORS 헤더가 안 붙음). 백엔드 터미널의 오류부터 확인 |
 | 새로고침하면 로그아웃됨 | `authSlice` 의 `initialState` 가 localStorage를 읽는지 확인 |
 | `git pull` 후 실행이 안 됨 | 다른 사람이 라이브러리를 추가함 → `npm install` |
 

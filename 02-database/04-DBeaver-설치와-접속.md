@@ -27,7 +27,7 @@ DBeaver를 실행합니다.
 - 처음 실행 시 "샘플 데이터베이스를 만들까요?" → **아니오(No)**
 - 업데이트 알림이 뜨면 나중에 해도 됩니다.
 
-> 💡 메뉴를 한국어로 바꾸고 싶다면: `Window` → `Preferences` → `User Interface` → `Regional settings` → Language: `한국어` → 재시작. **이 문서는 영어 메뉴 기준**이고, 괄호 안에 한국어를 같이 적었습니다.
+> 💡 메뉴를 한국어로 바꾸고 싶다면: `Window` → `Preferences` (🍎 Mac은 `DBeaver` → `Settings`, `⌘ + ,`) → `User Interface` → `Regional settings` → Language: `한국어` → 재시작. **이 문서는 영어 메뉴 기준**이고, 괄호 안에 한국어를 같이 적었습니다.
 
 ---
 
@@ -76,7 +76,7 @@ DBeaver를 실행합니다.
 |---|---|---|
 | `ORA-12514: listener does not currently know of service` | Service Name 오타 / DB 아직 켜지는 중 | `FREEPDB1` / `XEPDB1` 철자 확인, 1~2분 후 재시도 |
 | `ORA-12505: listener does not currently know of SID` | 드롭다운이 **SID** 로 되어 있음 | **Service Name** 으로 변경 |
-| `ORA-12541: no listener` / `Connection refused` | Oracle이 꺼져 있음 | Docker: `docker compose start`, 직접 설치: 서비스 시작 |
+| `ORA-12541: no listener` / `Connection refused` / `IO Error: The Network Adapter could not establish the connection` | Oracle이 꺼져 있음 | Docker: `~/workspace/team-oracle` 에서 `docker compose up -d`, 직접 설치: 서비스 시작 |
 | `ORA-01017: invalid username/password` | 계정·비밀번호 오타 또는 계정 없음 | [03. 팀 계정 만들기](03-팀-계정과-스키마-만들기.md) 다시 확인 |
 | 드라이버 다운로드 실패 | 회사/카페 네트워크 차단 | 다른 네트워크(휴대폰 핫스팟)에서 다시 시도 |
 
@@ -92,7 +92,7 @@ DBeaver를 실행합니다.
 SELECT user, sys_context('USERENV','CON_NAME') AS con, sysdate FROM dual;
 ```
 3. 커서를 그 줄에 두고 **`Ctrl + Enter`** (🍎 `⌘ + Enter`)
-4. ✅ 아래 결과 창에 `APPUSER | FREEPDB1 | 오늘 날짜` 가 나오면 성공 🎉
+4. ✅ 아래 결과 창에 `APPUSER | FREEPDB1 | 오늘 날짜` 가 나오면 성공 🎉 (Docker는 UTC 기준이라 오전 9시 전에는 어제 날짜로 보여도 정상)
 
 ### 실행 단축키
 
@@ -110,7 +110,7 @@ SELECT user, sys_context('USERENV','CON_NAME') AS con, sysdate FROM dual;
 
 ## 4. 테이블 보기
 
-백엔드에서 `alembic upgrade head` 를 실행한 뒤라면 테이블이 생겨 있습니다.
+백엔드에서 `uv run alembic upgrade head` 를 실행한 뒤라면 테이블이 생겨 있습니다.
 
 1. 왼쪽 **Database Navigator** → `team-oracle (appuser)` → **Schemas** → **APPUSER** → **Tables** 펼치기
 2. 테이블 이름 더블클릭

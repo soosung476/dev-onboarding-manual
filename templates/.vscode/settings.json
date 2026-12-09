@@ -10,6 +10,9 @@
   "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
   "[html]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
 
+  // 저장소 루트를 열어도 backend 의 `from app...` import 를 찾도록
+  "python.analysis.extraPaths": ["./backend"],
+
   // 백엔드: Ruff (포맷 + import 정렬)
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",

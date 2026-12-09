@@ -10,6 +10,7 @@
 | `.github/pull_request_template.md` | 팀 저장소 `.github/` | PR 본문 양식 | [브랜치·PR](../01-github/04-브랜치-전략과-PR.md) |
 | `.github/ISSUE_TEMPLATE/*.md` | 팀 저장소 `.github/ISSUE_TEMPLATE/` | 이슈 양식 | |
 | `CLAUDE.md.example` | 팀 저장소 루트에 **`CLAUDE.md`** 로 | Claude에게 주는 팀 규칙 | [Claude로 개발하기](../04-개발환경/06-Claude로-개발하기.md) |
+| `.claude/settings.json` | 팀 저장소 루트 `.claude/` | Claude Code가 `.env` 를 읽거나 고치지 못하게 차단 (커밋해서 팀 전체에 적용) | [Claude로 개발하기](../04-개발환경/06-Claude로-개발하기.md#6--안전-규칙-반드시-지키기) |
 | `backend.env.example` | `backend/.env.example` | 백엔드 환경 변수 양식 | [백엔드](../04-개발환경/03-백엔드-FastAPI.md) |
 | `frontend.env.example` | `frontend/.env.example` | 프론트 환경 변수 양식 | [프론트엔드](../04-개발환경/02-프론트엔드-React-Vite.md) |
 | `.gitmessage` | **각자 홈 폴더** `~/.gitmessage` | 커밋 메시지 템플릿 | [커밋 규칙](../01-github/03-커밋-메시지-규칙.md) |

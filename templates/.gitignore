@@ -32,6 +32,7 @@ Thumbs.db
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
+.claude/settings.local.json
 *.swp
 
 # 📝 로그

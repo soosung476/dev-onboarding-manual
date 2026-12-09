@@ -1,7 +1,7 @@
 <!--
 PR 제목 형식: 타입: 무엇을 했는지 (DEV-번호)
 예) feat: 로그인 화면 및 API 연동 (DEV-12)
-⚠️ base 브랜치가 develop 인지 확인하세요!
+⚠️ base 브랜치가 develop 인지 확인하세요! (hotfix·릴리스 PR만 main)
 -->
 
 ## 📌 관련 노션 태스크
