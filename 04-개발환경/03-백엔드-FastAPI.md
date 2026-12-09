@@ -24,7 +24,7 @@
 | **pydantic-settings** | `.env` 파일을 읽어서 설정으로 만들기 | 설정 비서 |
 | **Ruff** (개발용) | 코드 검사 + 자동 정리 | 맞춤법 검사기 |
 
-> 💡 회사 요청서의 `pwlib[argon2]` 는 **`pwdlib[argon2]`** 의 오타로 보고 작성했습니다. FastAPI 공식 문서도 pwdlib + argon2를 권장합니다. (예전 자료의 `passlib`, `bcrypt` 는 쓰지 않습니다)
+> 💡 비밀번호 해시는 **`pwdlib[argon2]`** 를 씁니다 (`pwlib` 이 아닙니다). FastAPI 공식 문서도 pwdlib + argon2를 권장합니다. (예전 자료의 `passlib`, `bcrypt` 는 쓰지 않습니다)
 
 ---
 
@@ -130,7 +130,7 @@ uv run python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```bash
 uv run alembic upgrade head
 ```
-✅ `Running upgrade  -> xxxx, create users table` 같은 줄이 나오면 성공. (이미 최신이면 아무것도 안 나와도 정상)
+✅ `Running upgrade  -> xxxx, create users table` 같은 줄이 나오면 성공. (이미 최신이면 `Running upgrade` 줄 없이 `INFO ... Context impl OracleImpl.` 같은 줄만 나와도 정상)
 
 ### 매번 — 서버 실행
 ```bash
@@ -232,7 +232,7 @@ DB_PORT=1521
 DB_SERVICE=FREEPDB1
 
 # ── JWT 설정 ──
-# uv run python -c "import secrets; print(secrets.token_urlsafe(32))" 로 생성
+# uv run python -c "import secrets; print(secrets.token_urlsafe(32))" 로 생성 (32자 이상, 운영 서버는 반드시 다른 값)
 JWT_SECRET_KEY=change-me
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
@@ -240,9 +240,11 @@ ACCESS_TOKEN_EXPIRE_MINUTES=60
 # ── 프론트엔드 주소 (CORS 허용) ──
 FRONTEND_ORIGIN=http://localhost:5173
 ```
+그리고 내 PC용 `.env` 로 복사한 뒤 (🍎 `cp .env.example .env` / 🪟 `Copy-Item .env.example .env`), `JWT_SECRET_KEY` 를 위 명령으로 만든 값으로 바꿉니다. **`.env` 가 없으면 4-11의 `alembic` 이 `Field required` 오류로 멈춥니다.**
 
 ### 4-3. 설정 — `app/core/config.py`
 ```python
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -257,7 +259,8 @@ class Settings(BaseSettings):
     DB_PORT: int = 1521
     DB_SERVICE: str = "FREEPDB1"
 
-    JWT_SECRET_KEY: str
+    # 32자 미만(예: change-me)이면 서버가 켜지지 않게 막는다 → 약한 키로 토큰이 위조되는 사고 방지
+    JWT_SECRET_KEY: str = Field(min_length=32)
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
@@ -440,7 +443,9 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 ```python
 # app/api/routes/health.py
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.deps import DbSession
 
@@ -450,7 +455,11 @@ router = APIRouter(tags=["health"])
 @router.get("/health")
 def health(db: DbSession):
     """서버와 DB가 살아있는지 확인하는 API."""
-    db.execute(text("SELECT 1 FROM dual"))
+    try:
+        db.execute(text("SELECT 1 FROM dual"))
+    except SQLAlchemyError:
+        # 500 대신 503 + JSON 으로 응답해야 프론트에서 "DB 문제"라고 구분할 수 있다
+        return JSONResponse(status_code=503, content={"status": "error", "db": "disconnected"})
     return {"status": "ok", "db": "connected"}
 ```
 ```python
@@ -567,6 +576,7 @@ uv run fastapi dev app/main.py
 | 증상 | 원인 / 해결 |
 |---|---|
 | `pydantic_core... Field required ... DB_USER` | `.env` 파일이 없음 / `backend` 폴더가 아닌 곳에서 실행함 → `cd backend` 후 실행 |
+| `JWT_SECRET_KEY ... String should have at least 32 characters` | `.env` 의 `JWT_SECRET_KEY` 가 `change-me` 그대로임 → [처음 한 번](#처음-한-번)의 명령으로 만든 값으로 교체 |
 | `DPY-6005: cannot connect to database` + `DPY-6001: Service "..." is not registered with the listener (Similar to ORA-12514)` | `.env` 의 `DB_SERVICE` 확인 (`FREEPDB1` / `XEPDB1`) → [DB 문제 해결](../02-database/05-문제해결.md) |
 | `DPY-6005` + `Connection refused` | Oracle이 꺼져 있음 / `DB_PORT` 확인 |
 | `ORA-01017: invalid credential or not authorized` | `.env` 의 `DB_USER` / `DB_PASSWORD` 확인 |

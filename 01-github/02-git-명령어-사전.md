@@ -156,7 +156,7 @@ GitHub 저장소 페이지에 가면 노란 배너 **`Compare & pull request`** 
 
 | 상황 | 명령어 | 위험도 |
 |---|---|---|
-| 파일 수정을 취소 (마지막 커밋 상태로) | `git restore 파일경로` | ⚠️ 수정 내용 사라짐 |
+| 파일 수정을 취소 (마지막 커밋 상태로) | `git restore 파일경로`<br>(이미 add 했다면 `git restore --staged --worktree 파일경로`) | ⚠️ 수정 내용 사라짐 |
 | 방금 한 커밋 메시지 오타 수정 (**push 전에만**) | `git commit --amend -m "새 메시지"` | 🟡 |
 | 방금 커밋에 파일 하나 빠뜨림 (**push 전에만**) | `git add 빠진파일` → `git commit --amend --no-edit` | 🟡 |
 | 마지막 커밋 취소, 변경은 남기기 (**push 전에만**) | `git reset --soft HEAD~1` | 🟡 |
@@ -171,7 +171,7 @@ GitHub 저장소 페이지에 가면 노란 배너 **`Compare & pull request`** 
 
 팀 저장소를 망칠까 걱정된다면 **연습용 저장소**에서 먼저 해 보세요.
 
-1. GitHub 우측 상단 `+` → **New repository** → 이름 `git-practice`, **Private**, ✅ **Add a README file** 체크 → **Create repository**
+1. GitHub 우측 상단 `+` → **New repository** → 이름 `git-practice`, **Private**, **Add README** 를 **On** (예전 화면은 ✅ **Add a README file** 체크) → **Create repository**
 2. 터미널:
 ```bash
 cd ~/workspace

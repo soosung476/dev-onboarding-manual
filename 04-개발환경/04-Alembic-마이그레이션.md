@@ -157,6 +157,7 @@ def downgrade() -> None:
 확인할 것:
 - [ ] 내가 의도한 변경**만** 들어 있나? (다른 사람 변경이나 엉뚱한 `drop_table` 이 있으면 ❌)
 - [ ] `downgrade()` 가 `upgrade()` 의 반대인가?
+- [ ] 새 테이블이라면 `id` 컬럼에 `sa.Identity()` 가 있나? (없으면 Oracle에서 INSERT 할 때 `ORA-01400` 오류)
 
 > ⚠️ **autogenerate 는 완벽하지 않습니다.** 특히 **컬럼 이름 변경**은 "삭제 + 추가"로 만들어져서 **데이터가 날아갑니다.** 이름 변경은 파일을 직접 `op.alter_column('users', 'old_name', new_column_name='new_name')` 으로 고치거나 시니어와 상의하세요.
 
@@ -182,7 +183,7 @@ git commit -m "db: users 테이블에 phone 컬럼 추가 (DEV-20)"
 |---|---|---|
 | 1 | 테이블 변경은 **Alembic으로만** (DBeaver로 `CREATE/ALTER/DROP` 금지) | 팀원 DB와 구조가 달라짐 |
 | 2 | **이미 develop에 머지된 마이그레이션 파일은 절대 수정·삭제 금지** | 팀원 DB에는 이미 적용됨. 고치려면 **새 마이그레이션**을 추가 |
-| 3 | 마이그레이션 파일을 만들기 직전에 **develop을 pull + upgrade head** | 남의 변경과 꼬이는 것 방지 |
+| 3 | 마이그레이션 파일을 만들기 직전에 **최신 develop을 내 브랜치에 합치고 upgrade head**<br>`git switch develop` → `git pull` → `git switch 내-브랜치` → `git merge develop` → `uv run alembic upgrade head` | 남의 변경과 꼬이는 것 방지 (develop을 pull 하기만 해서는 내 브랜치에 들어오지 않음) |
 | 4 | PR 하나에 마이그레이션은 **가능하면 1개** | 리뷰·되돌리기 쉬움 |
 | 5 | 생성된 파일은 **반드시 눈으로 확인** | autogenerate 오작동 방지 |
 | 6 | 26ai 전용 타입(VECTOR 등)·문법 사용 금지 | 21c XE 사용 팀원 DB에서 실패 ([DB 규칙](../02-database/01-먼저-읽기-구조와-규칙.md)) |
@@ -209,7 +210,7 @@ uv run alembic merge heads -m "merge heads"
 ```bash
 uv run alembic upgrade head
 ```
-→ 생성된 merge 파일도 커밋합니다. 잘 모르겠으면 시니어에게 요청하세요.
+→ 생성된 merge 파일도 커밋합니다. **`develop` 에 직접 커밋하지 말고** 브랜치에서 하세요: 지금 develop 위에 있다면 `git switch -c fix/DEV-번호-merge-heads` 를 먼저 하고, `db:` 커밋 → push → PR. 잘 모르겠으면 시니어에게 요청하세요.
 
 ### "Can't locate revision identified by 'xxxx'"
 **원인**: 내 DB에는 적용됐는데 그 마이그레이션 파일이 지금 코드에 없음 (다른 브랜치에서 만들었던 파일 등)
