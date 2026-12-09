@@ -196,3 +196,15 @@ flowchart LR
 다음 사람이 같은 곳에서 막히지 않게 하는 것이 최고의 기여입니다.
 
 > 노션으로 옮기고 싶다면: 노션 페이지에서 `가져오기(Import)` → `텍스트 및 Markdown` 을 선택하고 이 폴더의 `.md` 파일들을 올리면 됩니다.
+
+---
+
+## 📄 라이선스
+
+| 대상 | 라이선스 |
+|---|---|
+| 문서 (`templates/` 를 제외한 전부) | [CC BY 4.0](LICENSE) |
+| [`templates/`](templates/) 의 설정 파일 | [MIT](templates/LICENSE) |
+
+누구나 자유롭게 쓰고, 고치고, 다시 배포할 수 있습니다. 문서를 고쳐서 사내 위키 등에 올릴 때는 출처를 남겨 주세요:
+> 출처: [dev-onboarding-manual](https://github.com/soosung476/dev-onboarding-manual) (soosung476), CC BY 4.0, 일부 수정
